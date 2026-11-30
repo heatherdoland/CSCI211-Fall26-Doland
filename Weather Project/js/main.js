@@ -8,26 +8,6 @@ const themeSelect = document.getElementById("theme-select");
 const forecast = document.getElementById("forecast");
 
 
-// ---------- Condition Icons ----------
-// Decimal codes for the weather condition symbols
-const ICON_CODES = {
-    sun: 9728,
-    cloudy: 9729,
-    partly: 9925,
-    rain: 127783,
-    snow: 127784,
-}
-// Make the icon display as the colored emoji rather than flat text
-const EMOJI_SELECTOR = 65039;
-
-// Function to return the icon character for a condition
-function getIcon(name) {
-    const code = ICON_CODES[name] || ICON_CODES.sun;
-    return EMOJI_SELECTOR
-        ? String.fromCodePoint(code, EMOJI_SELECTOR)
-        : String.fromCodePoint(code);
-}
-
 // ---------- Formatting helpers ----------
 // Adds the degree symbol. Units value pulling from weatherData.js
 function formatTemp (value) {
@@ -61,6 +41,7 @@ function renderForecast() {
     forecastData.slice(0, 3).forEach(function (day, index) {
         const card = document.getElementById("day-" + (index + 1));
         const date = addDays(index);
+        const weather = getWeather(day.code);
 
         card.querySelector(".day-name").textContent = date.toLocaleDateString("en-US", { weekday: "long" });
         card.querySelector(".day-date").textContent = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
