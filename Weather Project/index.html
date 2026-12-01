@@ -3,16 +3,17 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>The Weather Hub</title>
+        <title>Heather Weather</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@300;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="css/styles.css">
         <script src="js/weatherData.js" defer></script>
+        <script src="js/weatherCodes.js" defer></script>
         <script src="js/main.js" defer></script>
     </head>
 
-    <body data-theme="light">
+    <body data-theme="dark">
         <div class="page">
             <main class="content">
 
@@ -20,7 +21,6 @@
                 <p id="current-date" class="pill"></p>
 
                 <form id="controls" class="panel">
-                    <p class="form-note">*Fields are here as placeholders for design layout - changing values isn't doing anything yet.</p>
                     <div class="control">
                         <label for="city-select" class="control-label">City</label>
                         <select id="city-select" name="city">
@@ -42,7 +42,7 @@
                         <legend class="control-label">Units</legend>
                         <div class="radio-row">
                             <label class="radio"><input type="radio" name="units" value="imperial" checked>Imperial</label>
-                            <label class="radio"><input type="radio" name="units" value="metrid">Metric</label>
+                            <label class="radio"><input type="radio" name="units" value="metric">Metric</label>
                         </div>
                     </fieldset>
 
@@ -56,7 +56,7 @@
                 </form>
 
                 <section id="forecast">
-                    <div id="day-1" class="forecast-card">
+                    <!-- <div id="day-1" class="forecast-card">
                         <h2 class="day-name"></h2>
                         <p class="day-date"></p>
                         <span class="day-icon"></span>
@@ -81,7 +81,7 @@
                         <p class="day-high"></p>
                         <p class="day-low"></p>
                         <p class="day-desc"></p>
-                    </div>
+                    </div> -->
 
                     <!-- <div id="day-4" class="forecast-card">
                         <h2 class="day-name"></h2>

@@ -26,6 +26,9 @@
     --ctl: #1f1850;
 }
 
+
+
+
 /* ---------- Base ---------- */
 *,
 *::before,
@@ -93,10 +96,6 @@ h1 {
 }
 
 /* ---------- Controls ---------- */
-/* form {
-    visibility: hidden;
-} */
-
 .panel {
     display: flex;
     flex-wrap: wrap;
@@ -104,21 +103,12 @@ h1 {
     align-items: flex-end;
     gap: 28px;
     width: 100%;
-    max-width: 980px;
+    max-width: 1040px;
     padding: 20px 28px;
     border-radius: 20px;
     background: var(--card);
     color: var(--fc);
     box-shadow: 0 10px 30px rgba(20, 10, 60, 0.25);
-}
-
-.form-note {
-    flex: 0 0 100%;
-    margin: 0;
-    text-align: left;
-    font-size: 15px;
-    font-weight: 600;
-    color: red;
 }
 
 .control {
@@ -144,7 +134,7 @@ fieldset.control {
     color: var(--muted);
 }
 
-fieldset.control-label {
+fieldset .control-label {
     margin-bottom: 4px;
 }
 
@@ -187,23 +177,26 @@ select {
 }
  
 /* ---------- Forecast Cards ---------- */
+/* One row. Cards share the width equally, 3 or 5 both fill the space */
+
 #forecast {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
-    gap: 20px;
+    gap: 16px;
     width: 100%;
+    max-width: 1040px;
     margin-top: 12px;
 }
 
 .forecast-card {
-    flex: 1 1 170px;
-    max-width: 220px;
+    flex: 1 1 0; /* start at 0 and grow evenly*/
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    padding: 28px 18px 26px;
+    padding: 24px 12px 22px;
     border-radius: 24px;
     background: var(--card);
     color: var(--fc);
@@ -212,9 +205,10 @@ select {
 
 .day-name {
     margin: 0;
-    font-size: 14px;
+    max-width: 100%;
+    font-size: clamp(11px, 1.25vw, 14px);
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
 }
 
@@ -225,15 +219,21 @@ select {
 }
 
 .day-icon {
-    font-size: 56px;
-    line-height: 1;
-    color: var(--accent);
+    width: clamp(44px, 5vw, 64px);
+    height: clamp(44px, 5vw, 64px);
+    object-fit: contain;
 }
+
+/* [data-theme="dark"] .day-icon {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 16px;
+    padding: 4px;
+} */
 
 .day-high {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 52px;
+    font-size: clamp(30px, 3.6vw, 46px);
     font-weight: 300;
     line-height: 1;
 }
@@ -249,4 +249,41 @@ select {
     font-size: 14px;
     line-height: 1.35;
     text-align: center;
+}
+
+/* ---------- Small Screens ---------- */ 
+/* Having 5 cards in one row as in rubric is too small so they wrap */
+@media (max-width: 760px) {
+    .page {
+        padding: 40px 16px 32px;
+    }
+
+    h1 {
+        font-size: 44px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    #forecast {
+        flex-wrap: wrap;
+    }
+
+    .forecast-card {
+        flex: 0 1 150px;
+    }
+
+    .day-name {
+        font-size: 13px;
+    }
+
+    .day-high {
+        font-size: 40px;
+    }
+
+    .day-icon {
+        width: 56px;
+        height: 56px;
+    }
 }

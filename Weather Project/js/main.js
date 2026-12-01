@@ -7,11 +7,26 @@ const citySelect = document.getElementById("city-select");
 const themeSelect = document.getElementById("theme-select");
 const forecast = document.getElementById("forecast");
 
+// Get default starting values in index.html
+const state = {
+    city: citySelect.value,
+    length: Number(document.querySelector('input[name="length"]:checked').value),
+    units: document.querySelector('input[name="units"]:checked').value,
+    theme: themeSelect.value
+};
 
 // ---------- Formatting helpers ----------
-// Adds the degree symbol. Units value pulling from weatherData.js
+// Temps stored in F. Convert if metric chosen
+function convertTemp (value) {
+    if (state.units === "metric") {
+        return Math.round((value-32) * 5 / 9);
+    }
+    return value;
+}
+
 function formatTemp (value) {
-    return value + "°" + units;
+    const tempLetter = state.units === "metric" ? "C" : "F";
+    return `${convertTemp(value)}°${tempLetter}`;
 }
 
 /* Runs once for every day of data in the forecast
@@ -36,19 +51,45 @@ function getCurrDate () {
     });
 } 
 
-// Functions to show the forecast cards pulls data from weatherData.js
-function renderForecast() {
-    forecastData.slice(0, 3).forEach(function (day, index) {
-        const card = document.getElementById("day-" + (index + 1));
-        const date = addDays(index);
-        const weather = getWeather(day.code);
+// Create an element. Ease of adding children in the Forecast Card build.
+function makeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
+}
 
-        card.querySelector(".day-name").textContent = date.toLocaleDateString("en-US", { weekday: "long" });
-        card.querySelector(".day-date").textContent = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-        card.querySelector(".day-icon").textContent = getIcon(day.icon);
-        card.querySelector(".day-high").textContent = formatTemp(day.high);
-        card.querySelector(".day-low").textContent = formatTemp(day.low);
-        card.querySelector(".day-desc").textContent = day.description;
+
+// Build the Forecast Card
+function createCard(day, index) {
+    const date = addDays(index);
+    const weather = getWeather(day.code);
+    
+    const card = document.createElement("div");
+    card.id = "day-" + (index + 1);
+    card.className = "forecast-card";
+
+    const icon = document.createElement("img");
+    icon.className = "day-icon";
+    icon.src = ICON_DIR + weather.icon;
+
+    card.appendChild(makeEl("h2", "day-name", date.toLocaleDateString("en-US", { weekday: "long" })));
+    card.appendChild(makeEl("p", "day-date", date.toLocaleDateString("en-US", { month: "short", day: "numeric" })));
+    card.appendChild(icon);
+    card.appendChild(makeEl("p", "day-high", formatTemp(day.high)));
+    card.appendChild(makeEl("p", "day-low", `Low ${formatTemp(day.low)}`));
+    card.appendChild(makeEl("p", "day-desc", weather.description));
+
+    return card;
+}
+
+// Clears section and rebuilds cards for current city / length / units
+function renderForecast() {
+    const days = (forecastData[state.city] || []).slice(0, state.length);
+
+    forecast.replaceChildren();
+    days.forEach(function (day, index) {
+        forecast.appendChild(createCard(day, index));
     });
 }
 

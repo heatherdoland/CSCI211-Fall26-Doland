@@ -1,27 +1,29 @@
-// Placeholder units for all Temps
-const units = "F";
-
-/* Placeholder forecast data */
+/* Placeholder forecast data 
+    - Temps are F and main.js converts if metric is chosen.
+    - code is the Open-Mateo weather codes. weatherCodes.js adds the icon and description
+    - Each city has 5 days to populate based on user choice
+    - City names here match <option value="..."> in index.html
+*/
 const forecastData = {
-    Great Falls: [
-        { high: 29, low: 12, icon: "cloudy", description: "Cloudy skies. Winds light and variable."},
-        { high: 23, low: 14, icon: "cloudy", description: "Overcast. Winds light and variable."},
-        { high: 35, low: 24, icon: "partly", description: "Cloudy early, becoming mostly sunny in the afternoon."},
-        { high: 40, low: 31, icon: "sunny", description: "Winds SW at 10 to 20 mph."},
-        { high: 44, low: 36, icon: "cloudy", description: "Mostly cloudy skies."},
-    ];
+    GreatFalls: [
+        { high: 29, low: 12, code: 3}, //overcast
+        { high: 23, low: 14, code: 45}, // fog
+        { high: 35, low: 24, code: 0}, // clear
+        { high: 40, low: 31, code: 61}, // light rain
+        { high: 44, low: 36, code: 77}, // snow grains
+    ],
     Helena: [
-        { high: 31, low: 16, icon: "cloudy", description: "Cloudy skies."},
-        { high: 27, low: 16, icon: "snow", description: "Chance of snow 40%."},
-        { high: 32, low: 17, icon: "partly", description: "Cloudy skies early, partly cloudy in the afternoon."},
-        { high: 36, low: 23, icon: "partly", description: "Intervals of clouds and sunshine."},
-        { high: 41, low: 27, icon: "cloudy", description: "Mainly cloudy."},
-    ];
+        { high: 31, low: 16, code: 2}, // partly cloudy
+        { high: 27, low: 16, code: 71}, // light snow
+        { high: 32, low: 17, code: 66}, // light freezing rain
+        { high: 36, low: 23, code: 48}, // freezing fog
+        { high: 41, low: 27, code: 55}, // heavy drizzle
+    ],
     Bozeman: [
-        { high: 30, low: 12, icon: "cloudy", description: "Overcast."},
-        { high: 31, low: 14, icon: "cloudy", description: "Winds ESE at 5 to 10 mph."},
-        { high: 33, low: 16, icon: "partly", description: "A few flurries or snow showers possible."},
-        { high: 37, low: 21, icon: "partly", description: "Winds SSW at 5 to 10 mph."},
-        { high: 40, low: 26, icon: "cloudy", description: "A few clouds from time to time."},
-    ];
+        { high: 30, low: 12, code: 86}, // heavy snow
+        { high: 31, low: 14, code: 65}, // heavy rain
+        { high: 33, low: 16, code: 1}, // mainly clear
+        { high: 37, low: 21, code: 56}, // light freezing drizzle
+        { high: 40, low: 26, code: 73}, // snow
+    ]
 };
