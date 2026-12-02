@@ -13,7 +13,7 @@
         <script src="js/main.js" defer></script>
     </head>
 
-    <body data-theme="dark">
+    <body data-theme="light">
         <div class="page">
             <main class="content">
 
@@ -47,59 +47,17 @@
                     </fieldset>
 
                     <div class="control">
-                        <label for="theme-select" class="control-label">Theme</label>
-                        <select id="theme-select" name="theme">
-                            <option value="light">Light</option>
-                            <option value="dark">Dark</option>
-                        </select>
+                        <span class="control-label">Theme</span>
+                        <label class="switch">
+                            <img src="images/sun.svg" class="sun-icon" alt="Light mode">
+                            <input type="checkbox" id="theme-toggle">
+                            <span class="toggle-slider"></span>
+                            <img src="images/moon.svg" class="moon-icon" alt="Dark mode">
+                        </label>
                     </div>
                 </form>
 
                 <section id="forecast">
-                    <!-- <div id="day-1" class="forecast-card">
-                        <h2 class="day-name"></h2>
-                        <p class="day-date"></p>
-                        <span class="day-icon"></span>
-                        <p class="day-high"></p>
-                        <p class="day-low"></p>
-                        <p class="day-desc"></p>
-                    </div>
-
-                    <div id="day-2" class="forecast-card">
-                        <h2 class="day-name"></h2>
-                        <p class="day-date"></p>
-                        <span class="day-icon"></span>
-                        <p class="day-high"></p>
-                        <p class="day-low"></p>
-                        <p class="day-desc"></p>
-                    </div>
-
-                    <div id="day-3" class="forecast-card">
-                        <h2 class="day-name"></h2>
-                        <p class="day-date"></p>
-                        <span class="day-icon"></span>
-                        <p class="day-high"></p>
-                        <p class="day-low"></p>
-                        <p class="day-desc"></p>
-                    </div> -->
-
-                    <!-- <div id="day-4" class="forecast-card">
-                        <h2 class="day-name"></h2>
-                        <p class="day-date"></p>
-                        <span class="day-icon"></span>
-                        <p class="day-high"></p>
-                        <p class="day-low"></p>
-                        <p class="day-desc"></p>
-                    </div>
-
-                    <div id="day-5" class="forecast-card">
-                        <h2 class="day-name"></h2>
-                        <p class="day-date"></p>
-                        <span class="day-icon"></span>
-                        <p class="day-high"></p>
-                        <p class="day-low"></p>
-                        <p class="day-desc"></p>
-                    </div> -->
                 </section>
             </main>
         </div>

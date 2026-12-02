@@ -4,7 +4,7 @@
 const currDate = document.getElementById("current-date");
 const controls = document.getElementById("controls");
 const citySelect = document.getElementById("city-select");
-const themeSelect = document.getElementById("theme-select");
+const themeToggle = document.getElementById("theme-toggle");
 const forecast = document.getElementById("forecast");
 
 // Get default starting values in index.html
@@ -12,7 +12,7 @@ const state = {
     city: citySelect.value,
     length: Number(document.querySelector('input[name="length"]:checked').value),
     units: document.querySelector('input[name="units"]:checked').value,
-    theme: themeSelect.value
+    theme: themeToggle.checked ? "dark" : "light"
 };
 
 // ---------- Formatting helpers ----------
@@ -93,7 +93,35 @@ function renderForecast() {
     });
 }
 
+// Switches light/dark
+function applyTheme() {
+    document.body.dataset.theme = state.theme;
+}
 
+// ---------- Events ----------
+// One listener hears every control's "change" event
+controls.addEventListener("change", function (event) {
+    const target = event.target;
+
+    if (target === citySelect) {
+        state.city = target.value;
+    } else if (target === themeToggle) {
+        state.theme = target.checked ? "dark" : "light";
+        applyTheme();
+        return;
+    } else if (target.name === "length") {
+        state.length = Number(target.value);
+    } else if(target.name === "units") {
+        state.units = target.value;
+    }
+
+    renderForecast();
+});
+
+// Form does not reload the page
+controls.addEventListener("submit", function(event) {
+    event.preventDefault;
+});
 
 // Start Up
 getCurrDate();

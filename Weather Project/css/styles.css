@@ -13,6 +13,8 @@
     --line: rgba(42, 31, 92, 0.3);
     --accent: #7a3fb0;
     --ctl: #ffffff;
+    --toggle-bg: #e8dff7;
+    --toggle-knob: white;
 }
 
 [data-theme="dark"] {
@@ -24,6 +26,8 @@
     --line: rgba(244, 240, 255, 0.35);
     --accent: #ffb4a2;
     --ctl: #1f1850;
+    --toggle-bg: #3a2d7a;
+    --toggle-knob: #f4f0ff;
 }
 
 
@@ -101,7 +105,7 @@ h1 {
     flex-wrap: wrap;
     justify-content: center;
     align-items: flex-end;
-    gap: 28px;
+    gap: 28px 58px;
     width: 100%;
     max-width: 1040px;
     padding: 20px 28px;
@@ -175,7 +179,60 @@ select {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
 }
- 
+
+/* ---------- Theme Toggle ---------- */
+
+.switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 76px;
+    height: 44px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--toggle-bg);
+    border: 1px solid var(--line);
+    cursor: pointer;
+}
+
+.switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--toggle-knob);
+    transition: transform 0.1s ease;
+    z-index: 1;
+}
+
+.switch input:checked + .toggle-slider {
+    transform: translateX(32px);
+}
+
+.sun-icon,
+.moon-icon {
+    width: 18px;
+    height: 18px;
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.switch input:focus-visible + .toggle-slider {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+
 /* ---------- Forecast Cards ---------- */
 /* One row. Cards share the width equally, 3 or 5 both fill the space */
 
