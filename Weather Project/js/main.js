@@ -15,7 +15,7 @@ const state = {
     theme: themeToggle.checked ? "dark" : "light"
 };
 
-// ---------- Formatting helpers ----------
+// ---------- Functions ----------
 // Temps stored in F. Convert if metric chosen
 function convertTemp (value) {
     if (state.units === "metric") {
@@ -93,7 +93,7 @@ function renderForecast() {
     });
 }
 
-// Switches light/dark
+// Switches theme between light/dark
 function applyTheme() {
     document.body.dataset.theme = state.theme;
 }
@@ -105,20 +105,20 @@ controls.addEventListener("change", function (event) {
 
     if (target === citySelect) {
         state.city = target.value;
+    }  else if (target.name === "length") {
+        state.length = Number(target.value);
+    } else if(target.name === "units") {
+        state.units = target.value;
     } else if (target === themeToggle) {
         state.theme = target.checked ? "dark" : "light";
         applyTheme();
         return;
-    } else if (target.name === "length") {
-        state.length = Number(target.value);
-    } else if(target.name === "units") {
-        state.units = target.value;
     }
 
     renderForecast();
 });
 
-// Form does not reload the page
+// Form changes do not reload the page
 controls.addEventListener("submit", function(event) {
     event.preventDefault;
 });
