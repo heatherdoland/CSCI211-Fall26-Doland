@@ -13,10 +13,11 @@ const state = {
     length: Number(document.querySelector('input[name="length"]:checked').value),
     units: document.querySelector('input[name="units"]:checked').value,
     theme: themeToggle.checked ? "dark" : "light"
-};
+};    
+
 
 // ---------- Functions ----------
-// Temps stored in F. Convert if metric chosen
+// Temps received in F. Convert to C.
 function convertTemp (value) {
     if (state.units === "metric") {
         return Math.round((value-32) * 5 / 9);
@@ -27,6 +28,14 @@ function convertTemp (value) {
 function formatTemp (value) {
     const tempLetter = state.units === "metric" ? "C" : "F";
     return `${convertTemp(value)}°${tempLetter}`;
+}
+
+//Windspeed retrieved in mph. Convert to kph.
+function convertWind(mph) {
+    if (state.units === "metric") {
+        return `${Math.round(mph * 1.609344)} km/h`;
+    }
+    return `${Math.round(mph)}`;
 }
 
 /* Runs once for every day of data in the forecast
