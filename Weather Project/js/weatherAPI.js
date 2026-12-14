@@ -1,7 +1,7 @@
 /* JS that does all the talking to the Open-Mateo APIs.
     Provides fetchForecast(city), which is called in main.js */
 
-const WEATHER_URL = "https://api.open-mateo.com/v1/forecast";
+const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 
 /* Latitude & Longitude for each city in the drop-down. Using hardcoded values
     rather than the geocoding api since my drop-down is fixed rather than user
@@ -15,7 +15,7 @@ const CITIES = {
     "Cascade": { latitude: 47.27106, longitude: -111.70054 },
     "GreatFalls": { latitude: 47.50024, longitude: -111.30081 },
     "Helena": { latitude: 46.59271, longitude: -112.03611 },
-    "Kalispell": { latitude: 48.19579, longitude: -114.31291 }
+    "Kalispell": { latitude: 48.19579, longitude: -114.31291 },
     "Missola": { latitude: 46.87215, longitude: -113.994 }
 }
 

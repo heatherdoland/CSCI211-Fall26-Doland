@@ -15,6 +15,18 @@ const state = {
     theme: themeToggle.checked ? "dark" : "light"
 };    
 
+/* One request returns the default 7 day forecast. Changes to forecast length
+    or units does not fetch a new API call; uses index from the original 7 days
+    and converts on the fly.
+    
+    Each city's result is cached eliminating multiple API calls.
+    If form controls change during the CACHE_MINUTES window cached data is used,
+    after that a new API call gets new data. */
+const CACHE_MINUTES = 15;
+const forecastCache = {}; // { "GreatFalls: { savedAt: timestamp, result: { current, days } } }
+
+// If a new request starts, an existing one that is still awaiting a response is dropped
+let latestRequest = 0;
 
 // ---------- Functions ----------
 // Temps received in F. Convert to C.
@@ -36,6 +48,14 @@ function convertWind(mph) {
         return `${Math.round(mph * 1.609344)} km/h`;
     }
     return `${Math.round(mph)}`;
+}
+
+// Reformat the date & time returned in API call. "2026-12-13" and "2026-12-13T17:15"
+function parseApiDate(text) {
+    const [datePart, timePart = "00:00"] = text.split("T");
+    const [year, month, day] = datePart.split("-").map(Number);
+    const [hour, minute] = timePart.split(":").map(Number);
+    return new Date(year, month - 1, day, hour, minute);
 }
 
 /* Runs once for every day of data in the forecast
@@ -69,9 +89,10 @@ function makeEl(tag, className, text) {
 }
 
 
+// ---------- Daily Forecast Cards ----------
 // Build the Forecast Card
 function createCard(day, index) {
-    const date = addDays(index);
+    const date = parseApiDate(day.date);
     const weather = getWeather(day.code);
     
     const card = document.createElement("div");
@@ -92,14 +113,35 @@ function createCard(day, index) {
     return card;
 }
 
-// Clears section and rebuilds cards for current city / length / units
-function renderForecast() {
-    const days = (forecastData[state.city] || []).slice(0, state.length);
-
-    forecast.replaceChildren();
-    days.forEach(function (day, index) {
+// Draws the cards for 3/5 days. Caller has already cleared old cards.
+function renderCards(days) {
+    days.slice(0, state.length).forEach(function (day, index) {
         forecast.appendChild(createCard(day, index));
     });
+}
+
+// ---------- Loading the Forecast ----------
+// Returns a city cache, or null if it's stale data
+function getCachedResult(city) {
+    const saved = forecastCache[city];
+    const ageMinutes = saved ? (Date.now() - saved.savedAt) / 60000 : Infinity;
+    return ageMinutes < CACHE_MINUTES ? saved.result : null;
+}
+
+/* Checks for cached city or calls the API */
+async function updateForecast() {
+    const city = state.city;
+
+    //Clear cards first, so one city's card never display for another city
+    forecast.replaceChildren();
+    let result = getCachedResult(city);
+
+    if(!result) {
+        result = await getForecast(city);
+        forecastCache[city] = { savedAt: Date.now(), result: result };
+    }
+
+    renderCards(result.days);
 }
 
 // Switches theme between light/dark
@@ -112,19 +154,22 @@ function applyTheme() {
 controls.addEventListener("change", function (event) {
     const target = event.target;
 
+    // Theme changes do not do any update to the forecast
+    if (target === themeToggle) {
+        state.theme = target.checked ? "dark" : "light";
+        applyTheme();
+        return;
+    }
+    
     if (target === citySelect) {
         state.city = target.value;
     }  else if (target.name === "length") {
         state.length = Number(target.value);
     } else if(target.name === "units") {
         state.units = target.value;
-    } else if (target === themeToggle) {
-        state.theme = target.checked ? "dark" : "light";
-        applyTheme();
-        return;
-    }
+    } 
 
-    renderForecast();
+    updateForecast();
 });
 
 // Form changes do not reload the page
@@ -134,4 +179,5 @@ controls.addEventListener("submit", function(event) {
 
 // Start Up
 getCurrDate();
-renderForecast();
+applyTheme();
+updateForecast();
