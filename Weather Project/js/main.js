@@ -124,9 +124,10 @@ function renderCards(days) {
 }
 
 // ---------- Loading / Error Message ----------
-function showStatus(message, canRetry) {
+function showStatus(message, isError) {
     statusMessage.textContent = message;
-    retryButton.hidden = !canRetry;
+    statusMessage.classList.toggle("is-error", isError);
+    retryButton.hidden = !isError;
     statusBox.hidden = false;
 }
 

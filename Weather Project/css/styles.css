@@ -15,8 +15,11 @@
     --ctl: #ffffff;
     --toggle-bg: #e8dff7;
     --toggle-knob: white;
-    --on-accent: #ffffff;
+    --accent-text: #ffffff;
     --accent-hover: #62318f;
+    --error-bg: #fdecea;
+    --error-text: #8c1d18;
+    --error-border: #b3261e;
 }
 
 [data-theme="dark"] {
@@ -30,8 +33,11 @@
     --ctl: #1f1850;
     --toggle-bg: #3a2d7a;
     --toggle-knob: #f4f0ff;
-    --on-accent: #1f1850;
+    --accent-text: #1f1850;
     --accent-hover: #ffcabd;
+    --error-bg: #4a1512;
+    --error-text: #ffdad6;
+    --error-border: #ff8a80;
 }
 
 
@@ -101,6 +107,22 @@ h1 {
     color: var(--fc);
     font-size: 15px;
     font-weight: 500;
+}
+
+.pill.is-error {
+    display: inline-flex;
+    align-items: center;
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 2px solid var(--error-border);
+    font-weight: 700;
+}
+
+.pill.is-error::before {
+    content: "\26A0" / "";
+    margin-right: 8px;
+    font-size: 28px;
+    font-weight: 400;
 }
 
 /* ---------- Controls ---------- */
@@ -257,7 +279,7 @@ select {
     border-radius: 12px;
     border: 0;
     background: var(--accent);
-    color: var(--on-accent);
+    color: var(--accent-text);
     font-family: inherit;
     font-size: 16px;
     font-weight: 700;
