@@ -6,6 +6,9 @@ const controls = document.getElementById("controls");
 const citySelect = document.getElementById("city-select");
 const themeToggle = document.getElementById("theme-toggle");
 const forecast = document.getElementById("forecast");
+const statusBox = document.getElementById("forecast-status");
+const statusMessage = document.getElementById("status-message");
+const retryButton = document.getElementById("retry-button");
 
 // Get default starting values in index.html
 const state = {
@@ -34,7 +37,7 @@ function convertTemp (value) {
     if (state.units === "metric") {
         return Math.round((value-32) * 5 / 9);
     }
-    return value;
+    return Math.round(value);
 }
 
 function formatTemp (value) {
@@ -120,6 +123,29 @@ function renderCards(days) {
     });
 }
 
+// ---------- Loading / Error Message ----------
+function showStatus(message, canRetry) {
+    statusMessage.textContent = message;
+    retryButton.hidden = !canRetry;
+    statusBox.hidden = false;
+}
+
+function hideStatus() {
+    statusBox.hidden = true;
+}
+
+// Turns error into friendly message
+function describeError(error, city) {
+    if (error.status) {
+        return `An error was encountered at the weather service (error ${error.status}). Please try again in a moment.`;
+    }
+
+    if (error instanceof TypeError) {
+        return `Unable to reach the weather service. Please check your internet connection and try again.`;
+    }
+    return `Something went wrong loading the forecast for ${city}. Please try again.`;
+}
+
 // ---------- Loading the Forecast ----------
 // Returns a city cache, or null if it's stale data
 function getCachedResult(city) {
@@ -130,6 +156,7 @@ function getCachedResult(city) {
 
 /* Checks for cached city or calls the API */
 async function updateForecast() {
+    const requestId = ++latestRequest;
     const city = state.city;
 
     //Clear cards first, so one city's card never display for another city
@@ -137,10 +164,30 @@ async function updateForecast() {
     let result = getCachedResult(city);
 
     if(!result) {
-        result = await getForecast(city);
-        forecastCache[city] = { savedAt: Date.now(), result: result };
+        showStatus(`Loading the forecast for ${city}...`, false);
+        forecast.setAttribute("aria-busy", "true");
+        
+        try {
+            result = await getForecast(city);
+            forecastCache[city] = { savedAt: Date.now(), result: result };
+        } catch (error) {
+            if (requestId === latestRequest) {
+                showStatus(describeError(error, city), true);
+            }
+            return;
+        } finally {
+            if (requestId === latestRequest) {
+                forecast.setAttribute("aria-busy", "false");
+            }
+        }
     }
 
+    // Drop a request if user picks something else while waiting
+    if (requestId !== latestRequest) {
+        return;
+    }
+
+    hideStatus();
     renderCards(result.days);
 }
 
@@ -176,6 +223,8 @@ controls.addEventListener("change", function (event) {
 controls.addEventListener("submit", function(event) {
     event.preventDefault;
 });
+
+retryButton.addEventListener("click", updateForecast);
 
 // Start Up
 getCurrDate();

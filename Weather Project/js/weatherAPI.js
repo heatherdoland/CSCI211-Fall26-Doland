@@ -16,7 +16,7 @@ const CITIES = {
     "GreatFalls": { latitude: 47.50024, longitude: -111.30081 },
     "Helena": { latitude: 46.59271, longitude: -112.03611 },
     "Kalispell": { latitude: 48.19579, longitude: -114.31291 },
-    "Missola": { latitude: 46.87215, longitude: -113.994 }
+    "Missoula": { latitude: 46.87215, longitude: -113.994 }
 }
 
 // Builds the request URL.
@@ -74,7 +74,9 @@ async function getForecast(city) {
     // fetch() rejects if network failure
     // HTTP errors are successes so resonse.ok is checked
     if (!response.ok) {
-        throw new Error(`Forecast request failed: ${response.status}`);
+        const error = new Error(`Forecast request failed: ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
     
     const data = await response.json();

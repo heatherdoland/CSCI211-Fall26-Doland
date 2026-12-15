@@ -15,6 +15,8 @@
     --ctl: #ffffff;
     --toggle-bg: #e8dff7;
     --toggle-knob: white;
+    --on-accent: #ffffff;
+    --accent-hover: #62318f;
 }
 
 [data-theme="dark"] {
@@ -28,6 +30,8 @@
     --ctl: #1f1850;
     --toggle-bg: #3a2d7a;
     --toggle-knob: #f4f0ff;
+    --on-accent: #1f1850;
+    --accent-hover: #ffcabd;
 }
 
 
@@ -231,6 +235,44 @@ select {
 .switch input:focus-visible + .toggle-slider {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
+}
+
+/* ---------- Loading / Error Message ---------- */
+.status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* So the hidden attribute wins over the display: flex on .status above*/
+.status[hidden] {
+    display: none;
+}
+
+.retry {
+    height: 44px;
+    padding: 0 26px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(20, 10, 60, 0.3);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.retry:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+}
+
+.retry:active {
+    translateY(0);
 }
 
 /* ---------- Forecast Cards ---------- */
