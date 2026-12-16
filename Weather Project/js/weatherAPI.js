@@ -13,7 +13,7 @@ const CITIES = {
     "Billings": { latitude: 45.78329, longitude: -108.50069 },
     "Bozeman": { latitude: 45.67965, longitude: -111.03856 },
     "Cascade": { latitude: 47.27106, longitude: -111.70054 },
-    "GreatFalls": { latitude: 47.50024, longitude: -111.30081 },
+    "Great Falls": { latitude: 47.50024, longitude: -111.30081 },
     "Helena": { latitude: 46.59271, longitude: -112.03611 },
     "Kalispell": { latitude: 48.19579, longitude: -114.31291 },
     "Missoula": { latitude: 46.87215, longitude: -113.994 }

@@ -297,7 +297,7 @@ select {
 
 /* ---------- Current Conditions Card ---------- */
 #current {
-    width: 100%;
+    width: 75%;
     max-width: 1040px;
     margin-top: 12px;
 }
@@ -326,12 +326,37 @@ select {
     gap: 6px;
 }
 
-.current-label {
+/* .current-label {
     margin: 0;
     font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
+} */
+
+.current-title {
+    margin: 0 0 4px;
+    font-size: 1.6rem;
+}
+
+.current-city {
+    display: flex;
+    align-items: center;
+    margin: 0 0 8px;
+    padding-left: 0.75em;
+    gap: 3px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.current-pin {
+    flex-shrink: 0;
+    width: 1.5em;
+    height: 1.5em;
+    background-color: var(--accent);
+    -webkit-mask: url("../images/location.svg") center / contain no-repeat;
+    mask: url("../images/location.svg") center / contain no-repeat;
 }
 
 .current-temp-row {
@@ -363,14 +388,14 @@ select {
     flex: 1 1 260px;
     max-width: 340px;
     margin: 0;
+    border-left: 1px solid var(--line);
 }
 
 .current-detail {
     display: flex;
-    justify-content: space-between;
     gap: 16px;
+    margin-left: 20px;
     padding: 10px 0;
-    border-bottom: 1px solid var(--line);
 }
 
 .current-detail:last-child {

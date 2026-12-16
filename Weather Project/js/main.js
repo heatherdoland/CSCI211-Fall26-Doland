@@ -107,9 +107,20 @@ function createCurrentCard(current, city) {
     tempRow.appendChild(icon);
     tempRow.appendChild(makeEl("p", "current-temp", formatTemp(current.temperature)));
 
+    const place = document.createElement("h3");
+    place.className = "current-city";
+
+    const pin = document.createElement("span");
+    pin.className = "current-pin";
+    pin.setAttribute("aria-hidden", "true");
+
+    place.appendChild(pin);
+    place.appendChild(document.createTextNode(city));
+
     const main = document.createElement("div");
     main.className = "current-main";
-    main.appendChild(makeEl("h2", "current-label", `Current conditions in ${city}`));
+    main.appendChild(makeEl("h2", "current-title", "Current Conditions"));
+    main.appendChild(place);
     main.appendChild(tempRow);
     main.appendChild(makeEl("p", "current-desc", weather.description));
 
@@ -128,6 +139,12 @@ function createCurrentCard(current, city) {
     card.appendChild(makeEl("p", "current-updated", `As of ${updated}`));
 
     return card;
+}
+
+// Create the Current Condtions section
+function renderCurrent(current, city) {
+    currentSection.appendChild(makeEl("h2", "section-heading", "Current Conditions"));
+    currentSection.appendChild(createCurrentCard(current, city));
 }
 
 // ---------- Daily Forecast Cards ----------
