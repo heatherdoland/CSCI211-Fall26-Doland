@@ -5,6 +5,7 @@ const currDate = document.getElementById("current-date");
 const controls = document.getElementById("controls");
 const citySelect = document.getElementById("city-select");
 const themeToggle = document.getElementById("theme-toggle");
+const currentSection = document.getElementById("current");
 const forecast = document.getElementById("forecast");
 const statusBox = document.getElementById("forecast-status");
 const statusMessage = document.getElementById("status-message");
@@ -16,7 +17,7 @@ const state = {
     length: Number(document.querySelector('input[name="length"]:checked').value),
     units: document.querySelector('input[name="units"]:checked').value,
     theme: themeToggle.checked ? "dark" : "light"
-};    
+};
 
 /* One request returns the default 7 day forecast. Changes to forecast length
     or units does not fetch a new API call; uses index from the original 7 days
@@ -33,14 +34,14 @@ let latestRequest = 0;
 
 // ---------- Functions ----------
 // Temps received in F. Convert to C.
-function convertTemp (value) {
+function convertTemp(value) {
     if (state.units === "metric") {
-        return Math.round((value-32) * 5 / 9);
+        return Math.round((value - 32) * 5 / 9);
     }
     return Math.round(value);
 }
 
-function formatTemp (value) {
+function formatTemp(value) {
     const tempLetter = state.units === "metric" ? "C" : "F";
     return `${convertTemp(value)}°${tempLetter}`;
 }
@@ -50,7 +51,7 @@ function convertWind(mph) {
     if (state.units === "metric") {
         return `${Math.round(mph * 1.609344)} km/h`;
     }
-    return `${Math.round(mph)}`;
+    return `${Math.round(mph)} mph`;
 }
 
 // Reformat the date & time returned in API call. "2026-12-13" and "2026-12-13T17:15"
@@ -61,27 +62,16 @@ function parseApiDate(text) {
     return new Date(year, month - 1, day, hour, minute);
 }
 
-/* Runs once for every day of data in the forecast
-    Create a new date object starting with current date and adds an offset for days after current day
-    Return that date back so the forecast card displays the correct day name(Sunday, Monday..),
-    month & day number
-    */
-function addDays(offset) {
-    const d = new Date();
-    d.setDate(d.getDate() + offset);
-    return d;
-}
-
 /* Function to populate current Date and 
 format in local format using options to display the full weekday and month names */
-function getCurrDate () {
+function getCurrDate() {
     currDate.textContent = new Date().toLocaleDateString("en-US", {
         weekday: "long",
         year: "numeric",
         month: "long",
         day: "numeric"
     });
-} 
+}
 
 // Create an element. Ease of adding children in the Forecast Card build.
 function makeEl(tag, className, text) {
@@ -91,13 +81,61 @@ function makeEl(tag, className, text) {
     return el;
 }
 
+// ---------- Current Condition Card ----------
+// Details list
+function makeDetail(label, value) {
+    const row = document.createElement("div");
+    row.className = "current-detail";
+    row.appendChild(makeEl("dt", "current-detail-label", label));
+    row.appendChild(makeEl("dd", "current-detail-value", value));
+    return row;
+}
+
+// Build the card
+function createCurrentCard(current, city) {
+    const weather = getWeather(current.code);
+
+    const card = document.createElement("div");
+    card.className = "current-card";
+
+    const icon = document.createElement("img");
+    icon.className = "current-icon";
+    icon.src = ICON_DIR + weather.icon;
+
+    const tempRow = document.createElement("div");
+    tempRow.className = "current-temp-row";
+    tempRow.appendChild(icon);
+    tempRow.appendChild(makeEl("p", "current-temp", formatTemp(current.temperature)));
+
+    const main = document.createElement("div");
+    main.className = "current-main";
+    main.appendChild(makeEl("h2", "current-label", `Current conditions in ${city}`));
+    main.appendChild(tempRow);
+    main.appendChild(makeEl("p", "current-desc", weather.description));
+
+    const details = document.createElement("dl");
+    details.className = "current-details";
+    details.appendChild(makeDetail("Feels like", formatTemp(current.feelsLike)));
+    details.appendChild(makeDetail("Wind", convertWind(current.windSpeed)));
+
+    const updated = parseApiDate(current.time).toLocaleTimeString("en-US", { 
+        hour: "numeric",
+        minute: "2-digit"
+    });
+
+    card.appendChild(main);
+    card.appendChild(details);
+    card.appendChild(makeEl("p", "current-updated", `As of ${updated}`));
+
+    return card;
+}
 
 // ---------- Daily Forecast Cards ----------
 // Build the Forecast Card
 function createCard(day, index) {
     const date = parseApiDate(day.date);
     const weather = getWeather(day.code);
-    
+
     const card = document.createElement("div");
     card.id = "day-" + (index + 1);
     card.className = "forecast-card";
@@ -161,13 +199,14 @@ async function updateForecast() {
     const city = state.city;
 
     //Clear cards first, so one city's card never display for another city
+    currentSection.replaceChildren();
     forecast.replaceChildren();
     let result = getCachedResult(city);
 
-    if(!result) {
+    if (!result) {
         showStatus(`Loading the forecast for ${city}...`, false);
         forecast.setAttribute("aria-busy", "true");
-        
+
         try {
             result = await getForecast(city);
             forecastCache[city] = { savedAt: Date.now(), result: result };
@@ -189,6 +228,7 @@ async function updateForecast() {
     }
 
     hideStatus();
+    currentSection.appendChild(createCurrentCard(result.current, city));
     renderCards(result.days);
 }
 
@@ -208,20 +248,20 @@ controls.addEventListener("change", function (event) {
         applyTheme();
         return;
     }
-    
+
     if (target === citySelect) {
         state.city = target.value;
-    }  else if (target.name === "length") {
+    } else if (target.name === "length") {
         state.length = Number(target.value);
-    } else if(target.name === "units") {
+    } else if (target.name === "units") {
         state.units = target.value;
-    } 
+    }
 
     updateForecast();
 });
 
 // Form changes do not reload the page
-controls.addEventListener("submit", function(event) {
+controls.addEventListener("submit", function (event) {
     event.preventDefault;
 });
 

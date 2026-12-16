@@ -68,9 +68,12 @@
                     <p id="status-message" class="pill" role="status"></p>
                     <button type="button" id="retry-button" class="retry" hidden>Try Again</button>
                 </div>
-
-                <section id="forecast">
-                </section>
+                
+                <!-- "Now" card. div.current-card created in js/main.js -->
+                <section id="current" aria-label="Current weather"></section>
+                
+                <!-- "Daily" cards div.forecast-card created in js/main.js -->
+                <section id="forecast" aria-label="Weather forecast"></section>
             </main>
         </div>
     </body>

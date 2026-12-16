@@ -41,8 +41,6 @@
 }
 
 
-
-
 /* ---------- Base ---------- */
 *,
 *::before,
@@ -294,7 +292,105 @@ select {
 }
 
 .retry:active {
-    translateY(0);
+    transform: translateY(0);
+}
+
+/* ---------- Current Conditions Card ---------- */
+#current {
+    width: 100%;
+    max-width: 1040px;
+    margin-top: 12px;
+}
+
+/* nothing inside while loading or after an error */
+#current:empty {
+    display: none;
+}
+
+.current-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+    padding: 28px 36px;
+    border-radius: 24px;
+    background: var(--card);
+    color: var(--fc);
+    box-shadow: 0 10px 30px rgba(20, 10, 60, 0.25);
+}
+
+.current-main {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.current-label {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.current-temp-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.current-icon {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.current-temp {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.current-desc {
+    margin: 0;
+    font-size: 18px;
+}
+
+.current-details {
+    flex: 1 1 260px;
+    max-width: 340px;
+    margin: 0;
+}
+
+.current-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.current-detail:last-child {
+    border-bottom: 0;
+}
+
+.current-detail-label {
+    color: var(--muted);
+}
+
+.current-detail-value {
+    margin: 0;
+    font-weight: 500;
+}
+
+.current-updated {
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
 }
 
 /* ---------- Forecast Cards ---------- */
@@ -345,12 +441,6 @@ select {
     object-fit: contain;
 }
 
-/* [data-theme="dark"] .day-icon {
-    background: rgba(255, 255, 255, 0.85);
-    border-radius: 16px;
-    padding: 4px;
-} */
-
 .day-high {
     margin: 0;
     font-family: var(--font-display);
@@ -385,6 +475,25 @@ select {
 
     .panel {
         padding: 18px;
+    }
+
+    .current-card {
+        padding: 22px;
+        gap: 16px;
+    }
+
+    .current-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .current-temp {
+        font-size: 56px;
+    }
+
+    .current-details {
+        flex-basis: 100%;
+        max-width: none;
     }
 
     #forecast {
