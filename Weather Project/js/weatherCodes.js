@@ -36,5 +36,5 @@ const WMO_CODES = {
 
 // Returns { icon, description} for a WMO code, with a fallback
 function getWeather(code) {
-    return WMO_CODES[code] || { icon: "mostly-clear.png", description: "Conditions unavailable." };
+    return WMO_CODES[code] || { icon: "mainly-clear.png", description: "Conditions unavailable." };
 }

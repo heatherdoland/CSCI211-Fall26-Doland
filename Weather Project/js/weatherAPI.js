@@ -1,11 +1,11 @@
-/* JS that does all the talking to the Open-Mateo APIs.
-    Provides fetchForecast(city), which is called in main.js */
+/* JS that does all the talking to the Open-Meteo APIs.
+    Provides getForecast(city), which is called in main.js */
 
 const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 
 /* Latitude & Longitude for each city in the drop-down. Using hardcoded values
     rather than the geocoding api since my drop-down is fixed rather than user
-    input. I got the values using the Open-Mateo geocoding api */
+    input. I got the values using the Open-Meteo geocoding api */
 // Names match <option value="..."> in index.html
 
 const CITIES = {
@@ -26,7 +26,7 @@ function buildURL(city) {
         latitude: location.latitude,
         longitude: location.longitude,
         // "current" and "daily" information in the same request so only done once
-        current: "weather_code,temperature_2m,apparent_temperature,wind_speed_10m",
+        current: "weather_code,temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m",
         daily: "weather_code,temperature_2m_min,temperature_2m_max,sunset",
         // Using imperial as the default so all requests use that.
         // main.js will convert already returned data to metric if selected
@@ -62,6 +62,7 @@ function toCurrent(data) {
         temperature: current.temperature_2m,
         feelsLike: current.apparent_temperature,
         windSpeed: current.wind_speed_10m,
+        windDirection: current.wind_direction_10m,
         code: current.weather_code,
         sunset: data.daily.sunset[0]
     };
@@ -74,7 +75,7 @@ async function getForecast(city) {
     const response = await fetch(buildURL(city));
 
     // fetch() rejects if network failure
-    // HTTP errors are successes so resonse.ok is checked
+    // HTTP errors are successes so response.ok is checked
     if (!response.ok) {
         const error = new Error(`Forecast request failed: ${response.status}`);
         error.status = response.status;

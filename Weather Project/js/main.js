@@ -27,7 +27,11 @@ const state = {
     If form controls change during the CACHE_MINUTES window cached data is used,
     after that a new API call gets new data. */
 const CACHE_MINUTES = 15;
-const forecastCache = {}; // { "GreatFalls: { savedAt: timestamp, result: { current, days } } }
+const forecastCache = {}; // { "Great Falls": { savedAt: timestamp, result: { current, days } } }
+
+// Handling wind direction conversion from degrees to compass
+const COMPASS_POINTS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+                        "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 // If a new request starts, an existing one that is still awaiting a response is dropped
 let latestRequest = 0;
@@ -52,6 +56,11 @@ function convertWind(mph) {
         return `${Math.round(mph * 1.609344)} km/h`;
     }
     return `${Math.round(mph)} mph`;
+}
+
+// Format wind direction degrees into friendly compass points (0 = N, 90 = E). Each point covers 22.5 degrees
+function formatWindDir(degrees) {
+    return COMPASS_POINTS[Math.round(degrees / 22.5) % 16];
 }
 
 // Reformat the date & time returned in API call. "2026-12-13" and "2026-12-13T17:15"
@@ -132,7 +141,7 @@ function createCurrentCard(current, city) {
     const details = document.createElement("dl");
     details.className = "current-details";
     details.appendChild(makeDetail("Feels like", formatTemp(current.feelsLike), "icon-feels-like"));
-    details.appendChild(makeDetail("Wind", convertWind(current.windSpeed), "icon-wind"));
+    details.appendChild(makeDetail("Wind", `${convertWind(current.windSpeed)} ${formatWindDir(current.windDirection)}`, "icon-wind"));
     details.appendChild(makeDetail("Sunset", formatTime(current.sunset), "icon-sunset"));
 
     // Temp on left, details on right, all centered vertically
@@ -160,12 +169,6 @@ function createCurrentCard(current, city) {
     return card;
 }
 
-// Create the Current Condtions section
-function renderCurrent(current, city) {
-    currentSection.appendChild(makeEl("h2", "section-heading", "Current Conditions"));
-    currentSection.appendChild(createCurrentCard(current, city));
-}
-
 // ---------- Daily Forecast Cards ----------
 // Build the Forecast Card
 function createCard(day, index) {
@@ -179,6 +182,7 @@ function createCard(day, index) {
     const icon = document.createElement("img");
     icon.className = "day-icon";
     icon.src = ICON_DIR + weather.icon;
+    icon.alt = weather.description;
 
     card.appendChild(makeEl("h2", "day-name", date.toLocaleDateString("en-US", { weekday: "long" })));
     card.appendChild(makeEl("p", "day-date", date.toLocaleDateString("en-US", { month: "short", day: "numeric" })));
@@ -229,7 +233,19 @@ function getCachedResult(city) {
     return ageMinutes < CACHE_MINUTES ? saved.result : null;
 }
 
-/* Checks for cached city or calls the API */
+// Gets a city's forecast from cache if recent, otherwise calls API
+async function loadForecast(city) {
+    const cached = getCachedResult(city);
+    if (cached) {
+        return cached;
+    }
+
+    const result = await getForecast(city);
+    forecastCache[city] = { savedAt: Date.now(), result: result };
+    return result;
+}
+
+/* Shows the forecast for selected city */
 async function updateForecast() {
     const requestId = ++latestRequest;
     const city = state.city;
@@ -237,35 +253,29 @@ async function updateForecast() {
     //Clear cards first, so one city's card never display for another city
     currentSection.replaceChildren();
     forecast.replaceChildren();
-    let result = getCachedResult(city);
+    showStatus(`Loading the forecast for ${city}...`, false);
+    forecast.setAttribute("aria-busy", "true");
 
-    if (!result) {
-        showStatus(`Loading the forecast for ${city}...`, false);
-        forecast.setAttribute("aria-busy", "true");
+    try {
+        const result = await loadForecast(city);
 
-        try {
-            result = await getForecast(city);
-            forecastCache[city] = { savedAt: Date.now(), result: result };
-        } catch (error) {
-            if (requestId === latestRequest) {
-                showStatus(describeError(error, city), true);
-            }
+        // Drop this response if user makes another selection while waiting
+        if (requestId !== latestRequest) {
             return;
-        } finally {
-            if (requestId === latestRequest) {
-                forecast.setAttribute("aria-busy", "false");
-            }
+        }
+
+        hideStatus();
+        currentSection.appendChild(createCurrentCard(result.current, city));
+        renderCards(result.days);
+    } catch (error) {
+        if (requestId === latestRequest) {
+            showStatus(describeError(error, city), true);
+        }
+    } finally {
+        if (requestId === latestRequest) {
+            forecast.setAttribute("aria-busy", "false");
         }
     }
-
-    // Drop a request if user picks something else while waiting
-    if (requestId !== latestRequest) {
-        return;
-    }
-
-    hideStatus();
-    currentSection.appendChild(createCurrentCard(result.current, city));
-    renderCards(result.days);
 }
 
 // Switches theme between light/dark
@@ -298,7 +308,7 @@ controls.addEventListener("change", function (event) {
 
 // Form changes do not reload the page
 controls.addEventListener("submit", function (event) {
-    event.preventDefault;
+    event.preventDefault();
 });
 
 retryButton.addEventListener("click", updateForecast);

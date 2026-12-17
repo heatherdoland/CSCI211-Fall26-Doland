@@ -8,7 +8,6 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@300;500&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="css/styles.css">
-        <script src="js/weatherData.js" defer></script>
         <script src="js/weatherCodes.js" defer></script>
         <script src="js/weatherAPI.js" defer></script>
         <script src="js/main.js" defer></script>
@@ -18,10 +17,10 @@
         <div class="page">
             <main class="content">
 
-                <h1 id="page-title">Heather Weather</h1>
+                <h1>Heather Weather</h1>
                 <p id="current-date" class="pill"></p>
 
-                <form id="controls" class="panel">
+                <form id="controls" class="panel" aria-label="Forecast options">
                     <div class="control">
                         <label for="city-select" class="control-label">City</label>
                         <select id="city-select" name="city">
@@ -36,7 +35,7 @@
                         </select>
                     </div>
 
-                    <fieldset id="length-select" class="control">
+                    <fieldset class="control">
                         <legend class="control-label">Forecast Length</legend>
                         <div class="radio-row">
                             <label class="radio"><input type="radio" name="length" value="3" checked>3 Day</label>
@@ -44,7 +43,7 @@
                         </div>
                     </fieldset>
 
-                    <fieldset id="unit-select" class="control">
+                    <fieldset class="control">
                         <legend class="control-label">Units</legend>
                         <div class="radio-row">
                             <label class="radio"><input type="radio" name="units" value="imperial" checked>Imperial</label>
@@ -53,10 +52,10 @@
                     </fieldset>
 
                     <div class="control">
-                        <span class="control-label">Theme</span>
+                        <label for="theme-toggle" class="control-label">Theme</label>
                         <label class="switch">
                             <img src="images/sun.svg" class="sun-icon" alt="Light mode">
-                            <input type="checkbox" id="theme-toggle">
+                            <input type="checkbox" id="theme-toggle" aria-label="Dark mode">
                             <span class="toggle-slider"></span>
                             <img src="images/moon.svg" class="moon-icon" alt="Dark mode">
                         </label>
@@ -78,7 +77,7 @@
                 <footer id="attribution" class="pill pill-muted">
                     Weather data by <a href="https://open-meteo.com/" target="_blank">Open-Meteo.com</a>.
                     Weather condition icons by <a href="https://github.com/Leftium/weather-sense/tree/main/static/icons" target="_blank">Leftium</a>.
-                    Current condition detail icons from <a href="https://iconbuddy.com/" target="_blank">Iconbuddy</a>.
+                    All other icons from <a href="https://iconbuddy.com/" target="_blank">Iconbuddy</a>.
                 </footer>
             </main>
         </div>

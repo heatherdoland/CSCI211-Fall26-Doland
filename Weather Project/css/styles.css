@@ -107,6 +107,26 @@ h1 {
     font-weight: 500;
 }
 
+.pill-muted {
+    padding: 6px 14px;
+    border-radius: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.pill-muted a {
+    color: var(--fc);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.pill-muted a:hover {
+    text-decoration-thickness: 2px;
+}
+
 .pill.is-error {
     display: inline-flex;
     align-items: center;
@@ -447,7 +467,7 @@ select {
     }
 
     .current-updated {
-        position: static; /* mmoves to bottom of card */
+        position: static; /* moves to bottom of card */
         margin-top: 12px;
     }
 
@@ -538,18 +558,6 @@ select {
     text-align: center;
 }
 
-/* ---------- Footer ---------- */
-#attribution a {
-    color: var(--fc);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-#attribution a:hover {
-    text-decoration-thickness: 2px;
-}
-
 /* ---------- Small Screens ---------- */ 
 /* Having 5 cards in one row as in rubric is too small so they wrap */
 @media (max-width: 760px) {
@@ -565,11 +573,6 @@ select {
         padding: 18px;
     }
 
-    .current-card {
-        padding: 22px;
-        gap: 16px;
-    }
-
     .current-icon {
         width: 64px;
         height: 64px;
@@ -577,24 +580,6 @@ select {
 
     .current-temp {
         font-size: 56px;
-    }
-
-    .current-updated {
-        position: static;
-        margin-top: 12px;
-    }
-
-    .current-body {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 16px;
-    }
-
-    .current-details {
-        flex: none;
-        align-self: auto;
-        padding: 16px 0 0;
-        border-left: none;
     }
 
     #forecast {
