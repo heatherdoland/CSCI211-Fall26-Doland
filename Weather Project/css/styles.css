@@ -297,9 +297,10 @@ select {
 
 /* ---------- Current Conditions Card ---------- */
 #current {
-    width: 75%;
+    width: min(100%, max(75%, 560px));
     max-width: 1040px;
     margin-top: 12px;
+    container-type: inline-size;    /* Lets the card react to its own width, not browser window */
 }
 
 /* nothing inside while loading or after an error */
@@ -308,31 +309,15 @@ select {
 }
 
 .current-card {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px 40px;
+    position: relative; /* Anchors "As of" text */
+    --indent: 12px;
+    --split: clamp(24px, 5cqi, 56px); /* min space on each side of divider border */
     padding: 28px 36px;
     border-radius: 24px;
     background: var(--card);
     color: var(--fc);
     box-shadow: 0 10px 30px rgba(20, 10, 60, 0.25);
 }
-
-.current-main {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-/* .current-label {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-} */
 
 .current-title {
     margin: 0 0 4px;
@@ -343,7 +328,7 @@ select {
     display: flex;
     align-items: center;
     margin: 0 0 8px;
-    padding-left: 0.75em;
+    padding-left: var(--indent);
     gap: 3px;
     font-size: 1.1rem;
     font-weight: 600;
@@ -359,10 +344,37 @@ select {
     mask: url("../images/location.svg") center / contain no-repeat;
 }
 
+.current-updated {
+    position: absolute;
+    top: 28px;      /* Same as card's top padding */
+    right: 36px;    /* Same as card's side padding */
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+}
+
+/* Temp on left, details on right, vertically centered with a divider in the center of the space between */
+.current-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--split);
+}
+
+/* Divider is a flex item by itself so it sits in the middle */
+.current-body::before {
+    content: "";
+    order: 1;
+    align-self: stretch;
+    width: 1px;
+    background: var(--line);
+}
+
 .current-temp-row {
     display: flex;
     align-items: center;
     gap: 16px;
+    padding-left: var(--indent);
 }
 
 .current-icon {
@@ -385,37 +397,76 @@ select {
 }
 
 .current-details {
-    flex: 1 1 260px;
-    max-width: 340px;
+    order: 2;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: max-content max-content; /* columns fit their widest content */
+    align-content: center;                          /* rows stay centered vertically */
+    column-gap: 24px;
+    row-gap: 14px;
     margin: 0;
-    border-left: 1px solid var(--line);
 }
 
 .current-detail {
-    display: flex;
-    gap: 16px;
-    margin-left: 20px;
-    padding: 10px 0;
-}
-
-.current-detail:last-child {
-    border-bottom: 0;
+    display: grid;
+    grid-template-columns: subgrid; /* rows share parent's columns to keep values lined up */
+    grid-column: 1 / -1;
+    align-items: center;
 }
 
 .current-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     color: var(--muted);
 }
 
 .current-detail-value {
     margin: 0;
     font-weight: 500;
+    white-space: nowrap; /* Time "h:mm AM" doesn't break into two lines */
 }
 
-.current-updated {
-    flex: 0 0 100%;
-    margin: 0;
-    font-size: 13px;
-    color: var(--muted);
+.current-detail-icon {
+    flex-shrink: 0;
+    width: 1.2em;
+    height: 1.2em;
+    background-color: var(--muted);
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.icon-feels-like { --icon: url("../images/thermometer.svg"); }
+.icon-wind { --icon: url("../images/wind.svg"); }
+.icon-sunset { --icon: url("../images/sunset.svg"); }
+
+/* Stack temp and details sections when the CURRENT CARD is narrow */
+@container (max-width: 620px) {
+    .current-card {
+        padding: 22px 24px;
+    }
+
+    .current-updated {
+        position: static; /* mmoves to bottom of card */
+        margin-top: 12px;
+    }
+
+    .current-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    /* divider switches to horizontal */
+    .current-body::before {
+        width: auto;
+        height: 1px;
+    }
+
+    .current-details {
+        align-self: auto;
+        padding-left: var(--indent);
+    }
 }
 
 /* ---------- Forecast Cards ---------- */
@@ -487,6 +538,18 @@ select {
     text-align: center;
 }
 
+/* ---------- Footer ---------- */
+#attribution a {
+    color: var(--fc);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+#attribution a:hover {
+    text-decoration-thickness: 2px;
+}
+
 /* ---------- Small Screens ---------- */ 
 /* Having 5 cards in one row as in rubric is too small so they wrap */
 @media (max-width: 760px) {
@@ -516,9 +579,22 @@ select {
         font-size: 56px;
     }
 
+    .current-updated {
+        position: static;
+        margin-top: 12px;
+    }
+
+    .current-body {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
     .current-details {
-        flex-basis: 100%;
-        max-width: none;
+        flex: none;
+        align-self: auto;
+        padding: 16px 0 0;
+        border-left: none;
     }
 
     #forecast {

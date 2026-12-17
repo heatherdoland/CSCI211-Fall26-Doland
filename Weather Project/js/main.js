@@ -55,11 +55,18 @@ function convertWind(mph) {
 }
 
 // Reformat the date & time returned in API call. "2026-12-13" and "2026-12-13T17:15"
-function parseApiDate(text) {
+function parseApiDateTime(text) {
     const [datePart, timePart = "00:00"] = text.split("T");
     const [year, month, day] = datePart.split("-").map(Number);
     const [hour, minute] = timePart.split(":").map(Number);
     return new Date(year, month - 1, day, hour, minute);
+}
+
+function formatTime(apiTime) {
+    return parseApiDateTime(apiTime).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
 }
 
 /* Function to populate current Date and 
@@ -83,10 +90,21 @@ function makeEl(tag, className, text) {
 
 // ---------- Current Condition Card ----------
 // Details list
-function makeDetail(label, value) {
+function makeDetail(label, value, iconClass) {
     const row = document.createElement("div");
     row.className = "current-detail";
-    row.appendChild(makeEl("dt", "current-detail-label", label));
+
+    // Icon goes inside dt
+    const icon = document.createElement("span");
+    icon.className = "current-detail-icon " + iconClass;
+    icon.setAttribute("aria-hidden", "true");
+
+    const term = document.createElement("dt");
+    term.className = "current-detail-label";
+    term.appendChild(icon);
+    term.appendChild(document.createTextNode(label));
+
+    row.appendChild(term);
     row.appendChild(makeEl("dd", "current-detail-value", value));
     return row;
 }
@@ -95,48 +113,49 @@ function makeDetail(label, value) {
 function createCurrentCard(current, city) {
     const weather = getWeather(current.code);
 
-    const card = document.createElement("div");
-    card.className = "current-card";
-
     const icon = document.createElement("img");
     icon.className = "current-icon";
     icon.src = ICON_DIR + weather.icon;
+    icon.alt = weather.description;
+
+    // Temp with description underneath
+    const readout = document.createElement("div");
+    readout.className = "current-readout";
+    readout.appendChild(makeEl("p", "current-temp", formatTemp(current.temperature)));
+    readout.appendChild(makeEl("p", "current-desc", weather.description));
 
     const tempRow = document.createElement("div");
     tempRow.className = "current-temp-row";
     tempRow.appendChild(icon);
-    tempRow.appendChild(makeEl("p", "current-temp", formatTemp(current.temperature)));
+    tempRow.appendChild(readout);
 
-    const place = document.createElement("h3");
-    place.className = "current-city";
+    const details = document.createElement("dl");
+    details.className = "current-details";
+    details.appendChild(makeDetail("Feels like", formatTemp(current.feelsLike), "icon-feels-like"));
+    details.appendChild(makeDetail("Wind", convertWind(current.windSpeed), "icon-wind"));
+    details.appendChild(makeDetail("Sunset", formatTime(current.sunset), "icon-sunset"));
+
+    // Temp on left, details on right, all centered vertically
+    const body = document.createElement("div");
+    body.className = "current-body";
+    body.appendChild(tempRow);
+    body.appendChild(details);
 
     const pin = document.createElement("span");
     pin.className = "current-pin";
     pin.setAttribute("aria-hidden", "true");
-
+    
+    const place = document.createElement("h3");
+    place.className = "current-city";
     place.appendChild(pin);
     place.appendChild(document.createTextNode(city));
 
-    const main = document.createElement("div");
-    main.className = "current-main";
-    main.appendChild(makeEl("h2", "current-title", "Current Conditions"));
-    main.appendChild(place);
-    main.appendChild(tempRow);
-    main.appendChild(makeEl("p", "current-desc", weather.description));
-
-    const details = document.createElement("dl");
-    details.className = "current-details";
-    details.appendChild(makeDetail("Feels like", formatTemp(current.feelsLike)));
-    details.appendChild(makeDetail("Wind", convertWind(current.windSpeed)));
-
-    const updated = parseApiDate(current.time).toLocaleTimeString("en-US", { 
-        hour: "numeric",
-        minute: "2-digit"
-    });
-
-    card.appendChild(main);
-    card.appendChild(details);
-    card.appendChild(makeEl("p", "current-updated", `As of ${updated}`));
+    const card = document.createElement("div");
+    card.className = "current-card";
+    card.appendChild(makeEl("h2", "current-title", "Current Conditions"));
+    card.appendChild(place);
+    card.appendChild(body);
+    card.appendChild(makeEl("p", "current-updated", `As of ${formatTime(current.time)}`));
 
     return card;
 }
@@ -150,7 +169,7 @@ function renderCurrent(current, city) {
 // ---------- Daily Forecast Cards ----------
 // Build the Forecast Card
 function createCard(day, index) {
-    const date = parseApiDate(day.date);
+    const date = parseApiDateTime(day.date);
     const weather = getWeather(day.code);
 
     const card = document.createElement("div");

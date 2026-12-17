@@ -27,7 +27,7 @@ function buildURL(city) {
         longitude: location.longitude,
         // "current" and "daily" information in the same request so only done once
         current: "weather_code,temperature_2m,apparent_temperature,wind_speed_10m",
-        daily: "weather_code,temperature_2m_min,temperature_2m_max",
+        daily: "weather_code,temperature_2m_min,temperature_2m_max,sunset",
         // Using imperial as the default so all requests use that.
         // main.js will convert already returned data to metric if selected
         temperature_unit: "fahrenheit",
@@ -48,7 +48,8 @@ function toDays(data) {
             date: date,
             low: daily.temperature_2m_min[index],
             high: daily.temperature_2m_max[index],
-            code: daily.weather_code[index]        
+            code: daily.weather_code[index],
+            sunset: daily.sunset[index]        
         };
     });
 }
@@ -61,7 +62,8 @@ function toCurrent(data) {
         temperature: current.temperature_2m,
         feelsLike: current.apparent_temperature,
         windSpeed: current.wind_speed_10m,
-        code: current.weather_code
+        code: current.weather_code,
+        sunset: data.daily.sunset[0]
     };
 }
 
